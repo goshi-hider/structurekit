@@ -1,0 +1,18 @@
+pluginManagement {
+	repositories {
+		maven {
+			name = 'Fabric'
+			url = 'https://maven.fabricmc.net/'
+		}
+		mavenCentral()
+		gradlePluginPortal()
+	}
+}
+
+rootProject.name = 'structurekit-root'
+
+include 'structurekit'
+include 'structurekit-example'
+if (file('structurekit-testmod').isDirectory()) {
+	include 'structurekit-testmod'
+}

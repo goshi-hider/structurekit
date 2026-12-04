@@ -1,0 +1,25 @@
+{
+	"schemaVersion": 1,
+	"id": "structurekit_example",
+	"version": "${version}",
+	"name": "StructureKit Example",
+	"description": "Example and test mod for StructureKit. Everything is defined in Java.",
+	"authors": [
+		"Goshiiii"
+	],
+	"license": "MIT",
+	"icon": "assets/structurekit_example/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"dev.goshi.structurekit.example.StructureKitExample"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*",
+		"structurekit": "*"
+	}
+}

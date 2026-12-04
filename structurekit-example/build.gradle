@@ -1,0 +1,7 @@
+base {
+	archivesName = 'structurekit-example'
+}
+
+dependencies {
+	implementation project(':structurekit')
+}

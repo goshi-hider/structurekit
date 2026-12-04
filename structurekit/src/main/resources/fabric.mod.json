@@ -1,0 +1,27 @@
+{
+	"schemaVersion": 1,
+	"id": "structurekit",
+	"version": "${version}",
+	"name": "StructureKit",
+	"description": "Code-first structure library: inject into vanilla structures, create new ones and generate random room layouts, all in Java.",
+	"authors": [
+		"Goshiiii"
+	],
+	"license": "MIT",
+	"icon": "assets/structurekit/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"dev.goshi.structurekit.internal.StructureKitMod"
+		]
+	},
+	"mixins": [
+		"structurekit.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

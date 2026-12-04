@@ -1,0 +1,55 @@
+base {
+	archivesName = 'structurekit'
+}
+
+java {
+	withJavadocJar()
+}
+
+publishing {
+	publications {
+		create("mavenJava", MavenPublication) {
+			artifactId = 'structurekit'
+			from components.java
+			pom {
+				name = 'StructureKit'
+				description = 'Code-first structure library for Minecraft 26.3 (Fabric): blueprints, pool injection, new structures, room themes, presets, attachments and events, all in Java.'
+				licenses {
+					license {
+						name = 'MIT License'
+						url = 'https://opensource.org/licenses/MIT'
+					}
+				}
+				developers {
+					developer {
+						id = 'goshi'
+						name = 'Goshiiii'
+					}
+				}
+			}
+		}
+	}
+	repositories {
+		maven {
+			name = 'buildRepo'
+			url = rootProject.layout.buildDirectory.dir('repo')
+		}
+		def remoteUrl = providers.environmentVariable('MAVEN_URL').orElse(providers.gradleProperty('structurekitMavenUrl'))
+		if (remoteUrl.isPresent()) {
+			maven {
+				name = 'remote'
+				url = remoteUrl.get()
+				credentials {
+					username = providers.environmentVariable('MAVEN_USERNAME').orElse(providers.gradleProperty('structurekitMavenUser')).getOrElse('')
+					password = providers.environmentVariable('MAVEN_PASSWORD').orElse(providers.gradleProperty('structurekitMavenPassword')).getOrElse('')
+				}
+			}
+		}
+	}
+}
+
+tasks.named('javadoc', Javadoc) {
+	exclude '**/internal/**'
+	options.addBooleanOption('Xdoclint:none', true)
+	options.addStringOption('quiet')
+}

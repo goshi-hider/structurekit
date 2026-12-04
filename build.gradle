@@ -1,0 +1,93 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
+}
+
+subprojects {
+	apply plugin: 'net.fabricmc.fabric-loom'
+	apply plugin: 'maven-publish'
+
+	group = rootProject.group
+	version = rootProject.version
+
+	dependencies {
+		minecraft "com.mojang:minecraft:${rootProject.minecraft_version}"
+		implementation "net.fabricmc:fabric-loader:${rootProject.loader_version}"
+		implementation "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_api_version}"
+
+		testImplementation platform("org.junit:junit-bom:5.11.4")
+		testImplementation "org.junit.jupiter:junit-jupiter"
+		testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+	}
+
+	tasks.withType(Test).configureEach {
+		useJUnitPlatform()
+	}
+
+	processResources {
+		def projectVersion = project.version
+		inputs.property "version", projectVersion
+		filesMatching("fabric.mod.json") {
+			expand "version": projectVersion
+		}
+	}
+
+	tasks.withType(JavaCompile).configureEach {
+		it.options.release = 25
+		it.options.encoding = 'UTF-8'
+	}
+
+	java {
+		withSourcesJar()
+		sourceCompatibility = JavaVersion.VERSION_25
+		targetCompatibility = JavaVersion.VERSION_25
+	}
+
+	def serverSafe = tasks.register('checkServerSafe') {
+		def classDirs = sourceSets.main.output.classesDirs
+		def resourceDir = file('src/main/resources')
+		def moduleName = project.name
+		inputs.files(classDirs)
+		inputs.dir(resourceDir).optional()
+		doLast {
+			def problems = []
+			classDirs.files.each { dir ->
+				if (!dir.exists()) return
+				dir.eachFileRecurse { f ->
+					if (f.name.endsWith('.class') && new String(f.bytes, 'ISO-8859-1').contains('net/minecraft/client/')) {
+						problems << "${dir.toPath().relativize(f.toPath())} references net/minecraft/client"
+					}
+				}
+			}
+			def modJson = new File(resourceDir, 'fabric.mod.json')
+			if (modJson.exists()) {
+				def meta = new groovy.json.JsonSlurper().parse(modJson)
+				if (meta.environment != '*') problems << "fabric.mod.json environment is '${meta.environment}', expected '*'"
+				if (meta.entrypoints?.client) problems << 'fabric.mod.json declares client entrypoints'
+				(meta.mixins ?: []).each { m ->
+					def name = m instanceof Map ? m.config : m
+					def cfg = new File(resourceDir, name)
+					if (cfg.exists() && new groovy.json.JsonSlurper().parse(cfg).client) problems << "${name} declares client mixins"
+				}
+			}
+			if (!problems.isEmpty()) throw new GradleException("${moduleName} is not dedicated-server safe:\n  " + problems.join('\n  '))
+		}
+	}
+	tasks.named('check') { dependsOn serverSafe }
+
+	def currentVersion = project.version.toString()
+	def staleJars = tasks.register('deleteStaleJars', Delete) {
+		delete fileTree(layout.buildDirectory.dir('libs')) {
+			include '*.jar'
+			exclude "*-${currentVersion}.jar", "*-${currentVersion}-sources.jar", "*-${currentVersion}-javadoc.jar"
+		}
+	}
+	tasks.named('assemble') { dependsOn staleJars }
+
+	jar {
+		def projectName = project.name
+		inputs.property "projectName", projectName
+		from(rootProject.file("LICENSE")) {
+			rename { "${it}_${projectName}" }
+		}
+	}
+}
