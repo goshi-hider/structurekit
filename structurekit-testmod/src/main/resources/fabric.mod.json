@@ -1,0 +1,24 @@
+{
+	"schemaVersion": 1,
+	"id": "structurekit_testmod",
+	"version": "${version}",
+	"name": "StructureKit Test Mod",
+	"description": "Second test mod: injects into the same pools as the example mod. Everything is defined in Java.",
+	"authors": [
+		"Goshiiii"
+	],
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"dev.goshi.structurekit.testmod.StructureKitTestMod"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*",
+		"structurekit": "*"
+	}
+}

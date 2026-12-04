@@ -1,0 +1,8 @@
+base {
+	archivesName = 'structurekit-testmod'
+}
+
+dependencies {
+	implementation project(':structurekit')
+	runtimeOnly project(':structurekit-example')
+}
