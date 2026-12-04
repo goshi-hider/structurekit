@@ -1,1 +1,0 @@
-Library for mod developers: build Minecraft structures in Java or from .nbt files, add them to villages and other vanilla structures, create new structures and generate room-based dungeons.
